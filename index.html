@@ -8,353 +8,67 @@
 <link href="https://fonts.googleapis.com/css2?family=VT323&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  body {
-    background: #050d05;
-    overflow: hidden;
-    font-family: 'Silkscreen', monospace;
-    user-select: none;
-    height: 100vh;
-    width: 100vw;
-  }
-
-  /* ── FULL SCREEN: single canvas covers everything ── */
-  #portfolio-area {
-    position: fixed;
-    top: 0; left: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-  }
-
-  #sky-canvas {
-    position: absolute;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    display: block;
-    image-rendering: pixelated;
-  }
-
-  /* game canvas overlays the sky canvas, also full screen */
-  #game-canvas {
-    position: absolute;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    display: block;
-    image-rendering: pixelated;
-  }
-
-  /* portfolio text sits in the top 65% of the screen */
-  #section-overlay {
-    position: absolute;
-    top: 0; left: 0;
-    width: 100%;
-    height: 65%;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    padding: 24px 10%;
-    pointer-events: none;
-    transition: opacity 0.6s ease;
-    z-index: 5;
-  }
-
-  /* ── TYPOGRAPHY ── */
-  .section-title {
-    font-family: 'Silkscreen', monospace;
-    font-size: clamp(16px, 3vw, 38px);
-    font-weight: 700;
-    letter-spacing: 3px;
-    margin-bottom: 12px;
-    text-align: center;
-  }
-
-  .section-body {
-    font-family: 'VT323', monospace;
-    font-size: clamp(15px, 2vw, 24px);
-    line-height: 1.7;
-    text-align: center;
-    max-width: 680px;
-  }
-
-  .tech-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    justify-content: center;
-    margin-top: 14px;
-    max-width: 700px;
-  }
-
-  .tech-tag {
-    font-family: 'Silkscreen', monospace;
-    font-size: clamp(8px, 1.1vw, 12px);
-    padding: 5px 10px;
-    border: 1px solid currentColor;
-    border-radius: 2px;
-  }
-
-  .projects-grid {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    justify-content: center;
-    margin-top: 10px;
-  }
-
-  .project-card {
-    border: 1px solid currentColor;
-    padding: 10px 14px;
-    width: 170px;
-    border-radius: 2px;
-  }
-
-  .project-card h4 {
-    font-family: 'Silkscreen', monospace;
-    font-size: clamp(8px, 1vw, 11px);
-    margin-bottom: 5px;
-    letter-spacing: 1px;
-  }
-
-  .project-card p {
-    font-family: 'VT323', monospace;
-    font-size: clamp(12px, 1.4vw, 16px);
-    line-height: 1.4;
-    opacity: 0.8;
-  }
-
-  .contact-links {
-    display: flex;
-    gap: 12px;
-    margin-top: 12px;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-
-  .contact-link {
-    font-family: 'Silkscreen', monospace;
-    font-size: clamp(8px, 1vw, 11px);
-    padding: 6px 12px;
-    border: 1px solid currentColor;
-    border-radius: 2px;
-    letter-spacing: 1px;
-  }
-
-  /* ── SPEECH BUBBLE ── */
-  #speech-bubble {
-    position: fixed;
-    bottom: calc(18% + 80px);
-    background: #071207;
-    border: 2px solid #4ade80;
-    border-radius: 4px;
-    padding: 7px 12px;
-    font-family: 'VT323', monospace;
-    font-size: 17px;
-    color: #86efac;
-    z-index: 100;
-    pointer-events: none;
-    transition: opacity 1s ease, left 0.05s linear;
-    white-space: nowrap;
-    box-shadow: 0 0 14px rgba(74,222,128,0.25);
-  }
-
-  #speech-bubble::after {
-    content: '';
-    position: absolute;
-    bottom: -9px;
-    left: 14px;
-    border-left: 7px solid transparent;
-    border-right: 7px solid transparent;
-    border-top: 9px solid #4ade80;
-  }
-
-  /* ── HUD ── */
-  #hud {
-    position: fixed;
-    top: 12px;
-    right: 14px;
-    font-family: 'Silkscreen', monospace;
-    font-size: 11px;
-    color: rgba(180,255,180,0.55);
-    z-index: 50;
-    text-align: right;
-    pointer-events: none;
-  }
-
-  #section-label {
-    position: fixed;
-    top: 14px;
-    left: 14px;
-    font-family: 'Silkscreen', monospace;
-    font-size: 10px;
-    letter-spacing: 3px;
-    color: rgba(180,255,180,0.45);
-    z-index: 50;
-    text-transform: uppercase;
-    transition: color 0.5s;
-    pointer-events: none;
-  }
-
-  /* ── PROGRESS BAR ── */
-  #progress-bar-wrap {
-    position: fixed;
-    top: 0; left: 0;
-    width: 100%; height: 2px;
-    background: rgba(255,255,255,0.04);
-    z-index: 60;
-  }
-  #progress-bar {
-    height: 100%;
-    width: 0%;
-    background: rgba(120,255,120,0.45);
-    transition: width 0.15s, background 0.5s;
-  }
-
-  /* ── CONTROLS HINT ── */
-  #controls-hint {
-    position: fixed;
-    bottom: 8px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-family: 'VT323', monospace;
-    font-size: 13px;
-    color: rgba(140,255,140,0.3);
-    z-index: 40;
-    pointer-events: none;
-    white-space: nowrap;
-    transition: opacity 2s ease;
-  }
-
-  /* ── OVERLAY SCREEN ── */
-  #overlay-screen {
-    position: fixed;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    background: rgba(2,8,2,0.92);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    z-index: 200;
-    transition: opacity 0.5s;
-  }
-
-  #overlay-screen h1 {
-    font-family: 'Silkscreen', monospace;
-    font-size: clamp(22px, 5vw, 56px);
-    color: #4ade80;
-    text-shadow: 0 0 30px rgba(74,222,128,0.6);
-    margin-bottom: 14px;
-    letter-spacing: 5px;
-    text-align: center;
-  }
-
-  #overlay-screen .subtitle {
-    font-family: 'VT323', monospace;
-    font-size: clamp(15px, 2vw, 24px);
-    color: #86efac;
-    margin-bottom: 6px;
-    text-align: center;
-    opacity: 0.8;
-  }
-
-  .blink {
-    font-family: 'VT323', monospace;
-    font-size: clamp(13px, 1.6vw, 20px);
-    color: rgba(140,255,140,0.5);
-    margin-top: 22px;
-    text-align: center;
-    animation: blink 1.3s infinite;
-  }
-
-  @keyframes blink {
-    0%,100% { opacity: 0.4; }
-    50%      { opacity: 1;   }
-  }
-
-  .start-btn {
-    margin-top: 22px;
-    font-family: 'Silkscreen', monospace;
-    font-size: clamp(11px, 1.4vw, 15px);
-    letter-spacing: 2px;
-    color: #071207;
-    background: #4ade80;
-    border: none;
-    padding: 12px 30px;
-    border-radius: 2px;
-    cursor: pointer;
-    transition: transform 0.1s, box-shadow 0.2s;
-  }
-  .start-btn:hover  { transform: scale(1.05); box-shadow: 0 0 20px rgba(74,222,128,0.4); }
-  .start-btn:active { transform: scale(0.97); }
-
-  .deco {
-    font-family: 'VT323', monospace;
-    font-size: 26px;
-    color: rgba(74,222,128,0.35);
-    margin: 8px 0;
-    letter-spacing: 8px;
-  }
-
-  /* ── MOBILE CONTROLS ── */
-  #mobile-controls {
-    position: fixed;
-    bottom: 20px;
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    padding: 0 10px;
-    z-index: 40;
-    pointer-events: none;
-  }
-  .mob-btn {
-    font-family: 'Silkscreen', monospace;
-    font-size: 20px;
-    color: rgba(140,255,140,0.25);
-    border: 1px solid rgba(140,255,140,0.15);
-    padding: 6px 14px;
-    border-radius: 3px;
-    cursor: pointer;
-    pointer-events: all;
-    background: transparent;
-    user-select: none;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .mob-btn:active { color: rgba(140,255,140,0.7); border-color: rgba(140,255,140,0.5); }
+  body { background:#050d05; overflow:hidden; font-family:'Silkscreen',monospace; user-select:none; height:100vh; width:100vw; }
+  #portfolio-area { position:fixed; top:0; left:0; width:100%; height:100%; overflow:hidden; }
+  #sky-canvas  { position:absolute; top:0; left:0; width:100%; height:100%; display:block; image-rendering:pixelated; }
+  #game-canvas { position:absolute; top:0; left:0; width:100%; height:100%; display:block; image-rendering:pixelated; }
+  #section-overlay { position:absolute; top:0; left:0; width:100%; height:65%; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:24px 10%; pointer-events:none; transition:opacity 0.6s ease; z-index:5; }
+  .section-title { font-family:'Silkscreen',monospace; font-size:clamp(16px,3vw,38px); font-weight:700; letter-spacing:3px; margin-bottom:12px; text-align:center; }
+  .section-body  { font-family:'VT323',monospace; font-size:clamp(15px,2vw,24px); line-height:1.7; text-align:center; max-width:680px; }
+  .tech-grid     { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:14px; max-width:700px; }
+  .tech-tag      { font-family:'Silkscreen',monospace; font-size:clamp(8px,1.1vw,12px); padding:5px 10px; border:1px solid currentColor; border-radius:2px; }
+  .projects-grid { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:10px; }
+  .project-card  { border:1px solid currentColor; padding:10px 14px; width:170px; border-radius:2px; }
+  .project-card h4 { font-family:'Silkscreen',monospace; font-size:clamp(8px,1vw,11px); margin-bottom:5px; letter-spacing:1px; }
+  .project-card p  { font-family:'VT323',monospace; font-size:clamp(12px,1.4vw,16px); line-height:1.4; opacity:0.8; }
+  .contact-links { display:flex; gap:12px; margin-top:12px; flex-wrap:wrap; justify-content:center; }
+  .contact-link  { font-family:'Silkscreen',monospace; font-size:clamp(8px,1vw,11px); padding:6px 12px; border:1px solid currentColor; border-radius:2px; letter-spacing:1px; }
+  #speech-bubble { position:fixed; bottom:calc(18% + 80px); background:#071207; border:2px solid #4ade80; border-radius:4px; padding:7px 12px; font-family:'VT323',monospace; font-size:17px; color:#86efac; z-index:100; pointer-events:none; transition:opacity 1s ease,left 0.05s linear; white-space:nowrap; box-shadow:0 0 14px rgba(74,222,128,0.25); }
+  #speech-bubble::after { content:''; position:absolute; bottom:-9px; left:14px; border-left:7px solid transparent; border-right:7px solid transparent; border-top:9px solid #4ade80; }
+  #hud { position:fixed; top:12px; right:14px; font-family:'Silkscreen',monospace; font-size:11px; color:rgba(180,255,180,0.55); z-index:50; text-align:right; pointer-events:none; }
+  #section-label { position:fixed; top:14px; left:14px; font-family:'Silkscreen',monospace; font-size:10px; letter-spacing:3px; color:rgba(180,255,180,0.45); z-index:50; text-transform:uppercase; transition:color 0.5s; pointer-events:none; }
+  #progress-bar-wrap { position:fixed; top:0; left:0; width:100%; height:2px; background:rgba(255,255,255,0.04); z-index:60; }
+  #progress-bar { height:100%; width:0%; background:rgba(120,255,120,0.45); transition:width 0.15s,background 0.5s; }
+  #controls-hint { position:fixed; bottom:8px; left:50%; transform:translateX(-50%); font-family:'VT323',monospace; font-size:13px; color:rgba(140,255,140,0.3); z-index:40; pointer-events:none; white-space:nowrap; transition:opacity 2s ease; }
+  #overlay-screen { position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(2,8,2,0.92); display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:200; transition:opacity 0.5s; }
+  #overlay-screen h1 { font-family:'Silkscreen',monospace; font-size:clamp(22px,5vw,56px); color:#4ade80; text-shadow:0 0 30px rgba(74,222,128,0.6); margin-bottom:14px; letter-spacing:5px; text-align:center; }
+  #overlay-screen .subtitle { font-family:'VT323',monospace; font-size:clamp(15px,2vw,24px); color:#86efac; margin-bottom:6px; text-align:center; opacity:0.8; }
+  .blink { font-family:'VT323',monospace; font-size:clamp(13px,1.6vw,20px); color:rgba(140,255,140,0.5); margin-top:22px; text-align:center; animation:blink 1.3s infinite; }
+  @keyframes blink { 0%,100%{opacity:0.4} 50%{opacity:1} }
+  .start-btn { margin-top:22px; font-family:'Silkscreen',monospace; font-size:clamp(11px,1.4vw,15px); letter-spacing:2px; color:#071207; background:#4ade80; border:none; padding:12px 30px; border-radius:2px; cursor:pointer; transition:transform 0.1s,box-shadow 0.2s; }
+  .start-btn:hover  { transform:scale(1.05); box-shadow:0 0 20px rgba(74,222,128,0.4); }
+  .start-btn:active { transform:scale(0.97); }
+  .deco { font-family:'VT323',monospace; font-size:26px; color:rgba(74,222,128,0.35); margin:8px 0; letter-spacing:8px; }
+  #mobile-controls { position:fixed; bottom:20px; width:100%; display:flex; justify-content:space-between; padding:0 10px; z-index:40; pointer-events:none; }
+  .mob-btn { font-family:'Silkscreen',monospace; font-size:20px; color:rgba(140,255,140,0.25); border:1px solid rgba(140,255,140,0.15); padding:6px 14px; border-radius:3px; cursor:pointer; pointer-events:all; background:transparent; user-select:none; -webkit-tap-highlight-color:transparent; }
+  .mob-btn:active { color:rgba(140,255,140,0.7); border-color:rgba(140,255,140,0.5); }
 </style>
 </head>
 <body>
 
-<!-- FULL SCREEN SKY + GAME AREA (merged into one layer) -->
 <div id="portfolio-area">
   <canvas id="sky-canvas"></canvas>
   <canvas id="game-canvas"></canvas>
   <div id="section-overlay"></div>
 </div>
 
-<!-- HUD -->
 <div id="progress-bar-wrap"><div id="progress-bar"></div></div>
 <div id="section-label">Intro</div>
 <div id="hud"><span id="dist-counter">0 m</span></div>
 <div id="speech-bubble">Hi! Use ← → to walk, SPACE to jump 🌱</div>
 <div id="controls-hint">[ ← ] [ → ] walk &nbsp;·&nbsp; [ SPACE ] jump &nbsp;·&nbsp; stop anywhere to read</div>
 
-<!-- MOBILE BUTTONS -->
 <div id="mobile-controls">
   <button class="mob-btn" id="mob-left">◀</button>
   <button class="mob-btn" id="mob-jump">▲ JUMP</button>
   <button class="mob-btn" id="mob-right">▶</button>
 </div>
 
-<!-- START SCREEN -->
 <div id="overlay-screen">
   <div class="deco">✦ ✦ ✦</div>
   <h1>Vedika's Portfolio</h1>
   <div class="subtitle">Walk through my portfolio!</div>
-  <div class="subtitle" style="opacity:0.55; font-size:clamp(13px,1.5vw,19px);">
-    Use ← → arrow keys to explore, Jump over obstacles, Stop to read :)
-  </div>
+  <div class="subtitle" style="opacity:0.55;font-size:clamp(13px,1.5vw,19px);">Use ← → to explore · Jump over obstacles · Stop to read</div>
   <button class="start-btn" id="startBtn">▶ START WALKING</button>
   <div class="blink">press any arrow key or tap to begin</div>
   <div class="deco" style="margin-top:14px;">✦ ✦ ✦</div>
@@ -372,84 +86,67 @@ document.addEventListener("DOMContentLoaded", function () {
     about: "I build things for the web — from pixel-perfect UIs to scalable backend systems. Passionate about creative coding, game development, and making the web feel alive.",
     tech: ["TypeScript","React","Next.js","Node.js","Python","PostgreSQL","Redis","Docker","Three.js","WebGL","Rust","GraphQL"],
     projects: [
-      { name: "TERRA",  desc: "Real-time multiplayer world-builder in the browser using WebGL + WebSockets." },
-      { name: "PULSE",  desc: "AI-powered music visualiser that reacts to any audio track in real time." },
-      { name: "GROVE",  desc: "Open-source design system with 80+ accessible React components." },
-      { name: "CIPHER", desc: "End-to-end encrypted notes app with zero-knowledge architecture." },
+      { name:"TERRA",  desc:"Real-time multiplayer world-builder in the browser using WebGL + WebSockets." },
+      { name:"PULSE",  desc:"AI-powered music visualiser that reacts to any audio track in real time." },
+      { name:"GROVE",  desc:"Open-source design system with 80+ accessible React components." },
+      { name:"CIPHER", desc:"End-to-end encrypted notes app with zero-knowledge architecture." },
     ],
     contact: {
-      email: "vedika.l.nair@gmail.com",
-      github: "github.com/vedikanair",
+      email:    "vedika.l.nair@gmail.com",
+      github:   "github.com/vedikanair",
       linkedin: "linkedin.com/in/vedikanair",
       location: "Maharashtra, India",
     }
   };
 
-  var spriteSheet = new Image()
-  spriteSheet.src = "vedikawalking32-ezgif.com-gif-to-sprite-converter.png"  // put your file name here
+  // ════════════════════════════════════════════════════════════
+  // SPRITE SHEET SETTINGS
+  // change these four lines to match your image file
+  //   SPRITE_SRC    = filename of your sprite sheet (must be in the same folder as this html)
+  //   SPRITE_FRAMES = how many frames are laid out side by side in the image
+  //   SPRITE_W      = pixel width of one single frame in the source file
+  //   SPRITE_H      = pixel height of the source file
+  //   SPRITE_DRAW_W = how wide to paint the character on screen in pixels
+  //   SPRITE_DRAW_H = how tall to paint the character on screen in pixels
+  // ════════════════════════════════════════════════════════════
+  var SPRITE_SRC    = "vedikawalking32-ezgif.com-gif-to-sprite-converter.png";
+  var SPRITE_FRAMES = 5;
+  var SPRITE_W      = 32;
+  var SPRITE_H      = 32;
+  var SPRITE_DRAW_W = 64;
+  var SPRITE_DRAW_H = 64;
+
+  // loads the sprite image and tracks whether it succeeded or failed
+  var spriteSheet      = new Image();
+  var spriteLoaded     = false;
+  var spriteLoadFailed = false;
+  spriteSheet.onload  = function () { spriteLoaded     = true; };
+  spriteSheet.onerror = function () { spriteLoadFailed = true; };
+  spriteSheet.src     = SPRITE_SRC;
 
   // ════════════════════════════════════════════════════════════
   // SECTION DEFINITIONS — distance thresholds and color themes
   // ════════════════════════════════════════════════════════════
   var SECTIONS = [
-    {
-      id:"intro",    label:"Intro",
-      startDist:0,   endDist:600,
-      skyTop:"#040c04", skyBot:"#0c1a0c",
-      treeFill:"#091509", groundColor:"#0c1e0c",
-      textColor:"#86efac", accentColor:"#4ade80",
-      fogColor:"rgba(8,24,8,",
-    },
-    {
-      id:"about",    label:"About",
-      startDist:600, endDist:1200,
-      skyTop:"#09110a", skyBot:"#182a10",
-      treeFill:"#102212", groundColor:"#182c0a",
-      textColor:"#d0f5b0", accentColor:"#86efac",
-      fogColor:"rgba(14,32,10,",
-    },
-    {
-      id:"tech",     label:"Tech Stack",
-      startDist:1200, endDist:1800,
-      skyTop:"#040e14", skyBot:"#091e2a",
-      treeFill:"#071820", groundColor:"#091e28",
-      textColor:"#a0f0e0", accentColor:"#34d399",
-      fogColor:"rgba(4,18,28,",
-    },
-    {
-      id:"projects", label:"Projects",
-      startDist:1800, endDist:2400,
-      skyTop:"#090810", skyBot:"#181030",
-      treeFill:"#0f0a20", groundColor:"#160e28",
-      textColor:"#d4b0ff", accentColor:"#c084fc",
-      fogColor:"rgba(14,8,28,",
-    },
-    {
-      id:"contact",  label:"Contact",
-      startDist:2400, endDist:99999,
-      skyTop:"#120806", skyBot:"#281410",
-      treeFill:"#180e08", groundColor:"#201408",
-      textColor:"#fcd9b0", accentColor:"#fb923c",
-      fogColor:"rgba(28,14,8,",
-    },
+    { id:"intro",    label:"Intro",      startDist:0,    endDist:600,   skyTop:"#040c04", skyBot:"#0c1a0c", treeFill:"#091509", groundColor:"#0c1e0c", textColor:"#86efac", accentColor:"#4ade80", fogColor:"rgba(8,24,8," },
+    { id:"about",    label:"About",      startDist:600,  endDist:1200,  skyTop:"#09110a", skyBot:"#182a10", treeFill:"#102212", groundColor:"#182c0a", textColor:"#d0f5b0", accentColor:"#86efac", fogColor:"rgba(14,32,10," },
+    { id:"tech",     label:"Tech Stack", startDist:1200, endDist:1800,  skyTop:"#040e14", skyBot:"#091e2a", treeFill:"#071820", groundColor:"#091e28", textColor:"#a0f0e0", accentColor:"#34d399", fogColor:"rgba(4,18,28," },
+    { id:"projects", label:"Projects",   startDist:1800, endDist:2400,  skyTop:"#090810", skyBot:"#181030", treeFill:"#0f0a20", groundColor:"#160e28", textColor:"#d4b0ff", accentColor:"#c084fc", fogColor:"rgba(14,8,28," },
+    { id:"contact",  label:"Contact",    startDist:2400, endDist:99999, skyTop:"#120806", skyBot:"#281410", treeFill:"#180e08", groundColor:"#201408", textColor:"#fcd9b0", accentColor:"#fb923c", fogColor:"rgba(28,14,8," },
   ];
 
   // ════════════════════════════════════════════════════════════
   // CANVAS SETUP
-  // both canvases now fill the entire screen
-  // sky-canvas is the background layer
-  // game-canvas is the transparent foreground layer drawn on top
   // ════════════════════════════════════════════════════════════
   var skyCanvas  = document.getElementById("sky-canvas");
   var skyCtx     = skyCanvas.getContext("2d");
   var gameCanvas = document.getElementById("game-canvas");
   var gameCtx    = gameCanvas.getContext("2d");
 
-  // ground sits 18% from the bottom of the full screen height
   var GROUND_FRAC = 0.82;
   var GROUND_PAD  = 10;
 
-  // sets both canvases to fill the full window and keeps the player on the ground after resize
+  // sets both canvases to fill the full window and snaps the player to the ground after resize
   function resizeAll() {
     var W = window.innerWidth, H = window.innerHeight;
     skyCanvas.width   = W; skyCanvas.height  = H;
@@ -457,9 +154,9 @@ document.addEventListener("DOMContentLoaded", function () {
     if (player.onGround) player.y = groundY();
   }
 
-  // returns the Y pixel position where the player stands on the ground
+  // returns the Y pixel where the bottom of the player should sit on the ground
   function groundY() {
-    return Math.floor(gameCanvas.height * GROUND_FRAC) - player.h - GROUND_PAD;
+    return Math.floor(gameCanvas.height * GROUND_FRAC) - SPRITE_DRAW_H - GROUND_PAD;
   }
 
   window.addEventListener("resize", resizeAll);
@@ -470,61 +167,42 @@ document.addEventListener("DOMContentLoaded", function () {
   var gameStarted = false;
   var dead        = false;
   var lastT       = 0;
-
-  // ════════════════════════════════════════════════════════════
-  // CAMERA / WORLD SYSTEM
-  // worldOffsetX tracks how far the player has moved right in world space
-  // everything is drawn at screenX = worldX - worldOffsetX
-  // the character itself stays at a fixed screen X so the world scrolls past them
-  // ════════════════════════════════════════════════════════════
   var worldOffsetX    = 0;
   var PLAYER_SCREEN_X = 0;
-  var PLAYER_SPEED    = 3;
+  var PLAYER_SPEED    = 5;
 
   // ════════════════════════════════════════════════════════════
   // PLAYER
-  // character is now drawn at 32x32 pixel scale (w:32 h:56 gives a tall humanoid)
   // ════════════════════════════════════════════════════════════
   var player = {
-    worldX: 0,
-    y: 0,
-    w: 32,
-    h: 56,
-    vy: 0,
-    onGround: true,
-    state: "idle",
-    animFrame: 0,
-    animTimer: 0,
-    animSpeed: 110,
-    bounceY: 0,
-    facingRight: true,
+    worldX: 0, y: 0,
+    w: SPRITE_DRAW_W, h: SPRITE_DRAW_H,
+    vy: 0, onGround: true,
+    state: "idle", animFrame: 0, animTimer: 0, animSpeed: 110,
+    bounceY: 0, facingRight: true,
   };
 
   var GRAVITY    = 0.52;
-  var JUMP_FORCE = -13;
+  var JUMP_FORCE = -11;
 
   // ════════════════════════════════════════════════════════════
   // JUMP SOUND
-  // uses the Web Audio API to synthesise a short bouncy blip when the player jumps
   // ════════════════════════════════════════════════════════════
   var audioCtx = null;
 
-  // creates a short synthesised bounce sound using the Web Audio API
+  // generates a short springy blip sound using the Web Audio API each time the player jumps
   function playJumpSound() {
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      var osc  = audioCtx.createOscillator();
+      var osc = audioCtx.createOscillator();
       var gain = audioCtx.createGain();
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
+      osc.connect(gain); gain.connect(audioCtx.destination);
       osc.type = "square";
-      // pitch glides up quickly to give a springy feel
       osc.frequency.setValueAtTime(180, audioCtx.currentTime);
       osc.frequency.exponentialRampToValueAtTime(520, audioCtx.currentTime + 0.08);
       gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.18);
-      osc.start(audioCtx.currentTime);
-      osc.stop(audioCtx.currentTime + 0.18);
+      osc.start(audioCtx.currentTime); osc.stop(audioCtx.currentTime + 0.18);
     } catch(e) {}
   }
 
@@ -536,17 +214,10 @@ document.addEventListener("DOMContentLoaded", function () {
   document.addEventListener("keydown", function (e) {
     if (["Space","ArrowUp","ArrowLeft","ArrowRight"].includes(e.code)) e.preventDefault();
     keys[e.code] = true;
-    if (!gameStarted && !dead &&
-        (e.code === "ArrowLeft" || e.code === "ArrowRight" ||
-         e.code === "Space"     || e.code === "ArrowUp")) {
-      startGame();
-    }
-    if ((e.code === "Space" || e.code === "ArrowUp") && gameStarted && !dead) {
-      doJump();
-    }
-    if (e.code === "Space" && dead) restartGame();
+    if (!gameStarted && !dead && (e.code==="ArrowLeft"||e.code==="ArrowRight"||e.code==="Space"||e.code==="ArrowUp")) startGame();
+    if ((e.code==="Space"||e.code==="ArrowUp") && gameStarted && !dead) doJump();
+    if (e.code==="Space" && dead) restartGame();
   });
-
   document.addEventListener("keyup", function (e) { keys[e.code] = false; });
 
   var mobLeft  = document.getElementById("mob-left");
@@ -556,56 +227,34 @@ document.addEventListener("DOMContentLoaded", function () {
   // sets a key in the keys map to either pressed or released
   function setKey(code, val) { keys[code] = val; }
 
-  mobLeft.addEventListener("touchstart",  function(e){ e.preventDefault(); if(!gameStarted) startGame(); setKey("ArrowLeft", true);  }, {passive:false});
-  mobLeft.addEventListener("touchend",    function(e){ e.preventDefault(); setKey("ArrowLeft", false); }, {passive:false});
-  mobRight.addEventListener("touchstart", function(e){ e.preventDefault(); if(!gameStarted) startGame(); setKey("ArrowRight", true); }, {passive:false});
-  mobRight.addEventListener("touchend",   function(e){ e.preventDefault(); setKey("ArrowRight", false); }, {passive:false});
-  mobJump.addEventListener("touchstart",  function(e){ e.preventDefault(); if(!gameStarted) startGame(); doJump(); }, {passive:false});
-
-  mobLeft.addEventListener("mousedown",  function(){ if(!gameStarted) startGame(); setKey("ArrowLeft", true);  });
-  mobLeft.addEventListener("mouseup",    function(){ setKey("ArrowLeft", false); });
-  mobRight.addEventListener("mousedown", function(){ if(!gameStarted) startGame(); setKey("ArrowRight", true); });
-  mobRight.addEventListener("mouseup",   function(){ setKey("ArrowRight", false); });
-  mobJump.addEventListener("click",      function(){ if(!gameStarted) startGame(); doJump(); });
-
+  mobLeft.addEventListener("touchstart",  function(e){e.preventDefault();if(!gameStarted)startGame();setKey("ArrowLeft",true); },{passive:false});
+  mobLeft.addEventListener("touchend",    function(e){e.preventDefault();setKey("ArrowLeft",false);},{passive:false});
+  mobRight.addEventListener("touchstart", function(e){e.preventDefault();if(!gameStarted)startGame();setKey("ArrowRight",true);},{passive:false});
+  mobRight.addEventListener("touchend",   function(e){e.preventDefault();setKey("ArrowRight",false);},{passive:false});
+  mobJump.addEventListener("touchstart",  function(e){e.preventDefault();if(!gameStarted)startGame();doJump();},{passive:false});
+  mobLeft.addEventListener("mousedown",   function(){if(!gameStarted)startGame();setKey("ArrowLeft",true); });
+  mobLeft.addEventListener("mouseup",     function(){setKey("ArrowLeft",false);});
+  mobRight.addEventListener("mousedown",  function(){if(!gameStarted)startGame();setKey("ArrowRight",true);});
+  mobRight.addEventListener("mouseup",    function(){setKey("ArrowRight",false);});
+  mobJump.addEventListener("click",       function(){if(!gameStarted)startGame();doJump();});
   document.getElementById("startBtn").addEventListener("click", startGame);
 
   // ════════════════════════════════════════════════════════════
   // PARALLAX TREE LAYERS
   // ════════════════════════════════════════════════════════════
 
-  // creates a list of randomly placed trees for one parallax layer at the given depth speed
+  // creates a list of randomly placed trees for one background parallax layer
   function makeTrees(count, minYF, maxYF, parallax) {
     var arr = [];
     for (var i = 0; i < count; i++) {
-      arr.push({
-        worldX:   Math.random() * 4000,
-        yF:       minYF + Math.random() * (maxYF - minYF),
-        h:        40 + Math.random() * 80,
-        w:        18 + Math.random() * 32,
-        parallax: parallax,
-        type:     Math.floor(Math.random() * 3),
-      });
+      arr.push({ worldX:Math.random()*4000, yF:minYF+Math.random()*(maxYF-minYF), h:40+Math.random()*80, w:18+Math.random()*32, parallax:parallax, type:Math.floor(Math.random()*3) });
     }
     return arr;
   }
 
   var WORLD_WIDTH = 5000;
-
   var treeLayers = {
-    stars: (function(){
-      var s = [];
-      for (var i = 0; i < 50; i++) {
-        s.push({
-          worldX:   Math.random() * WORLD_WIDTH,
-          yF:       Math.random() * 0.55,
-          r:        Math.random() < 0.6 ? 1 : 2,
-          tw:       Math.random() * Math.PI * 2,
-          parallax: 0.05,
-        });
-      }
-      return s;
-    })(),
+    stars: (function(){ var s=[]; for(var i=0;i<50;i++) s.push({worldX:Math.random()*WORLD_WIDTH,yF:Math.random()*0.55,r:Math.random()<0.6?1:2,tw:Math.random()*Math.PI*2,parallax:0.05}); return s; })(),
     far:  makeTrees(18, 0.40, 0.70, 0.30),
     mid:  makeTrees(24, 0.52, 0.82, 0.60),
     near: makeTrees(12, 0.62, GROUND_FRAC, 1.00),
@@ -615,22 +264,18 @@ document.addEventListener("DOMContentLoaded", function () {
   // OBSTACLES
   // ════════════════════════════════════════════════════════════
   var OBS_TYPES = [
-    {type:"mushroom", w:26, h:36},
-    {type:"bush",     w:40, h:28},
-    {type:"stump",    w:30, h:38},
-    {type:"crystal",  w:22, h:42},
-    {type:"boulder",  w:38, h:26},
+    {type:"mushroom",w:26,h:36},{type:"bush",w:40,h:28},
+    {type:"stump",w:30,h:38},{type:"crystal",w:22,h:42},{type:"boulder",w:38,h:26},
   ];
-
   var obstacles = [];
 
-  // fills the world with randomly spaced obstacles placed at fixed world positions
+  // places obstacles at random intervals across the world at fixed world-space positions
   function buildObstacles() {
     var wx = 400;
     while (wx < WORLD_WIDTH - 200) {
-      var t = OBS_TYPES[Math.floor(Math.random() * OBS_TYPES.length)];
-      obstacles.push({ worldX: wx, w: t.w, h: t.h, type: t.type });
-      wx += 220 + Math.random() * 350;
+      var t = OBS_TYPES[Math.floor(Math.random()*OBS_TYPES.length)];
+      obstacles.push({ worldX:wx, w:t.w, h:t.h, type:t.type });
+      wx += 220 + Math.random()*350;
     }
   }
 
@@ -638,214 +283,119 @@ document.addEventListener("DOMContentLoaded", function () {
   // COLOR HELPERS
   // ════════════════════════════════════════════════════════════
 
-  // converts a hex color string into an object with separate r g and b number values
-  function hexToRgb(h) {
-    return {
-      r: parseInt(h.slice(1,3), 16),
-      g: parseInt(h.slice(3,5), 16),
-      b: parseInt(h.slice(5,7), 16),
-    };
-  }
+  // converts a hex color like #ff0000 into an object with r g and b number values
+  function hexToRgb(h) { return { r:parseInt(h.slice(1,3),16), g:parseInt(h.slice(3,5),16), b:parseInt(h.slice(5,7),16) }; }
 
-  // blends two hex colors together by a fraction t where 0 is the first color and 1 is the second
+  // blends two hex colors by fraction t where 0 returns the first color and 1 returns the second
   function lerpC(a, b, t) {
-    var A = hexToRgb(a), B = hexToRgb(b);
-    return "rgb("
-      + Math.round(A.r + (B.r - A.r) * t) + ","
-      + Math.round(A.g + (B.g - A.g) * t) + ","
-      + Math.round(A.b + (B.b - A.b) * t) + ")";
+    var A=hexToRgb(a), B=hexToRgb(b);
+    return "rgb("+Math.round(A.r+(B.r-A.r)*t)+","+Math.round(A.g+(B.g-A.g)*t)+","+Math.round(A.b+(B.b-A.b)*t)+")";
   }
 
-  // returns the same color with a transparency value applied to it
+  // returns the given color string with a transparency value added
   function withAlpha(color, a) {
-    if (color.startsWith('#')) {
-      var rgb = hexToRgb(color);
-      return "rgba(" + rgb.r + "," + rgb.g + "," + rgb.b + "," + a + ")";
-    }
-    return color.replace('rgb(', 'rgba(').replace(')', ',' + a + ')');
+    if (color.startsWith('#')) { var rgb=hexToRgb(color); return "rgba("+rgb.r+","+rgb.g+","+rgb.b+","+a+")"; }
+    return color.replace('rgb(','rgba(').replace(')',','+a+')');
   }
 
   // ════════════════════════════════════════════════════════════
   // THEME
   // ════════════════════════════════════════════════════════════
 
-  // returns a smoothly blended set of colors based on how far the player has walked
+  // returns a smoothly interpolated set of colors based on how far the player has walked
   function getTheme(dist) {
-    var i = 0;
-    for (var j = SECTIONS.length - 1; j >= 0; j--) {
-      if (dist >= SECTIONS[j].startDist) { i = j; break; }
-    }
-    var cur = SECTIONS[i];
-    var nxt = SECTIONS[Math.min(i + 1, SECTIONS.length - 1)];
-    var zone = 180;
-    var t = Math.max(0, Math.min(1, 1 - (cur.endDist - dist) / zone));
+    var i=0;
+    for (var j=SECTIONS.length-1;j>=0;j--) { if(dist>=SECTIONS[j].startDist){i=j;break;} }
+    var cur=SECTIONS[i], nxt=SECTIONS[Math.min(i+1,SECTIONS.length-1)];
+    var t=Math.max(0,Math.min(1,1-(cur.endDist-dist)/180));
     return {
-      skyTop:      lerpC(cur.skyTop,      nxt.skyTop,      t),
-      skyBot:      lerpC(cur.skyBot,      nxt.skyBot,      t),
-      treeFill:    lerpC(cur.treeFill,    nxt.treeFill,    t),
-      groundColor: lerpC(cur.groundColor, nxt.groundColor, t),
-      textColor:   lerpC(cur.textColor,   nxt.textColor,   t),
-      accentColor: lerpC(cur.accentColor, nxt.accentColor, t),
-      fogColor:    cur.fogColor,
-      sectionIdx:  i,
+      skyTop:lerpC(cur.skyTop,nxt.skyTop,t), skyBot:lerpC(cur.skyBot,nxt.skyBot,t),
+      treeFill:lerpC(cur.treeFill,nxt.treeFill,t), groundColor:lerpC(cur.groundColor,nxt.groundColor,t),
+      textColor:lerpC(cur.textColor,nxt.textColor,t), accentColor:lerpC(cur.accentColor,nxt.accentColor,t),
+      fogColor:cur.fogColor, sectionIdx:i,
     };
   }
 
   // ════════════════════════════════════════════════════════════
-  // DRAW HELPERS
+  // DRAW HELPER
   // ════════════════════════════════════════════════════════════
 
-  // draws a filled rectangle snapped to whole pixels using the given color
-  function px(ctx, x, y, w, h, c) {
-    ctx.fillStyle = c;
-    ctx.fillRect(Math.round(x), Math.round(y), Math.round(w) || 1, Math.round(h) || 1);
-  }
+  // draws a filled rectangle snapped to whole pixels in the given color
+  function pxr(ctx, x, y, w, h, c) { ctx.fillStyle=c; ctx.fillRect(Math.round(x),Math.round(y),Math.round(w)||1,Math.round(h)||1); }
 
   // ════════════════════════════════════════════════════════════
   // DRAW PLAYER
-  // character is drawn at 32x32 base scale using stacked pixel rectangles
+  // uses the sprite sheet when it has loaded
+  // falls back to a built-in pixel art character if the image is missing or still loading
   // ════════════════════════════════════════════════════════════
 
-  // draws the pixel art character at the fixed screen position using the right animation frame and theme colors
-function drawPlayer(theme) {
-  var frameWidth = 32   // width of one frame in your sprite sheet
-  var frameHeight = 32  // height of your sprite sheet
-  var totalFrames = 5   // how many frames in the sheet
+  // draws the player character using the sprite sheet or the pixel art fallback
+  function drawPlayer(theme) {
+    var drawX = Math.round(PLAYER_SCREEN_X - SPRITE_DRAW_W / 2);
+    var drawY = Math.round(player.y + player.bounceY);
 
-  var frameIndex = player.state === "idle" ? 0 : player.animFrame % totalFrames
-
-  gameCtx.save()
-  if (!player.facingRight) {
-    gameCtx.translate(PLAYER_SCREEN_X * 2, 0)
-    gameCtx.scale(-1, 1)
-  }
-  gameCtx.drawImage(
-    spriteSheet,
-    frameIndex * frameWidth, 0,   // source x y in the sheet
-    frameWidth, frameHeight,       // source width height
-    Math.round(PLAYER_SCREEN_X - 16),  // screen x
-    Math.round(player.y + player.bounceY), // screen y
-    frameWidth, frameHeight        // drawn width height
-  )
-  gameCtx.restore()
-}
-    var bx = Math.round(PLAYER_SCREEN_X - 16);
-    var by = Math.round(player.y + player.bounceY);
-    var st = player.state;
-    var fr = player.animFrame;
-    var acc = theme.accentColor;
-
+    gameCtx.save();
     if (!player.facingRight) {
-      gameCtx.save();
       gameCtx.translate(PLAYER_SCREEN_X * 2, 0);
       gameCtx.scale(-1, 1);
     }
 
-    // HEAD (10x10)
-    px(gameCtx, bx+11, by,      10, 10, "#c8946a");
-    px(gameCtx, bx+8,  by,      14,  4, acc);           // hair
-    px(gameCtx, bx+12, by+4,     3,  3, "#1a1a1a");     // eye L
-    px(gameCtx, bx+17, by+4,     3,  3, "#1a1a1a");     // eye R
-    px(gameCtx, bx+12, by+4,     1,  1, "#ffffff");     // shine L
-    px(gameCtx, bx+17, by+4,     1,  1, "#ffffff");     // shine R
-
-    // BODY (14x14)
-    px(gameCtx, bx+9,  by+10,   14, 14, theme.textColor);
-    px(gameCtx, bx+12, by+10,    6,  3, "#c8946a");     // collar
-
-    // BACKPACK
-    px(gameCtx, bx+5,  by+11,    4, 10, "#1a3a1a");
-    px(gameCtx, bx+4,  by+12,    2,  8, "#122a12");
-
-    // ARMS + LEGS animated by state and frame
-    if (st === "running") {
-      var a1 = fr%2===0 ? 0 : 4;
-      var a2 = 4 - a1;
-      px(gameCtx, bx+3,  by+11+a1,  5, 12, theme.textColor);
-      px(gameCtx, bx+24, by+11+a2,  5, 12, theme.textColor);
-      px(gameCtx, bx+3,  by+23+a1,  5,  5, "#c8946a");
-      px(gameCtx, bx+24, by+23+a2,  5,  5, "#c8946a");
-      var l1 = fr%2===0 ? 4 : 0;
-      var l2 = 4 - l1;
-      px(gameCtx, bx+10, by+24,     6, 16+l1, "#2a4a2a");
-      px(gameCtx, bx+16, by+24,     6, 16+l2, "#2a4a2a");
-      px(gameCtx, bx+8,  by+40+l1,  9,  5, "#181818");
-      px(gameCtx, bx+14, by+40+l2,  9,  5, "#181818");
-    } else if (st === "jumping") {
-      px(gameCtx, bx+2,  by+10,  5, 10, theme.textColor);
-      px(gameCtx, bx+25, by+10,  5, 10, theme.textColor);
-      px(gameCtx, bx+2,  by+20,  5,  5, "#c8946a");
-      px(gameCtx, bx+25, by+20,  5,  5, "#c8946a");
-      px(gameCtx, bx+9,  by+24,  6, 10, "#2a4a2a");
-      px(gameCtx, bx+16, by+24,  6, 10, "#2a4a2a");
-      px(gameCtx, bx+6,  by+32,  9,  5, "#181818");
-      px(gameCtx, bx+16, by+32,  9,  5, "#181818");
+    if (spriteLoaded) {
+      // sprite sheet path — pick frame based on state and animation counter
+      var frameIndex = (player.state === "idle") ? 0 : (player.animFrame % SPRITE_FRAMES);
+      gameCtx.drawImage(
+        spriteSheet,
+        frameIndex * SPRITE_W, 0, SPRITE_W, SPRITE_H,
+        drawX, drawY, SPRITE_DRAW_W, SPRITE_DRAW_H
+      );
     } else {
-      var bob = fr===0 ? 0 : 1;
-      px(gameCtx, bx+4,  by+11,      5, 12, theme.textColor);
-      px(gameCtx, bx+23, by+11,      5, 12, theme.textColor);
-      px(gameCtx, bx+4,  by+23,      5,  5, "#c8946a");
-      px(gameCtx, bx+23, by+23,      5,  5, "#c8946a");
-      px(gameCtx, bx+10, by+24+bob,  6, 16, "#2a4a2a");
-      px(gameCtx, bx+16, by+24+bob,  6, 16, "#2a4a2a");
-      px(gameCtx, bx+8,  by+40+bob,  9,  5, "#181818");
-      px(gameCtx, bx+14, by+40+bob,  9,  5, "#181818");
+      // pixel art fallback — drawn while the sprite is loading or if the file is not found
+      var bx=drawX, by=drawY, acc=theme.accentColor, st=player.state, fr=player.animFrame;
+      pxr(gameCtx,bx+11,by,     10,10,"#c8946a");
+      pxr(gameCtx,bx+8, by,     14, 4,acc);
+      pxr(gameCtx,bx+12,by+4,    3, 3,"#1a1a1a");
+      pxr(gameCtx,bx+17,by+4,    3, 3,"#1a1a1a");
+      pxr(gameCtx,bx+12,by+4,    1, 1,"#ffffff");
+      pxr(gameCtx,bx+17,by+4,    1, 1,"#ffffff");
+      pxr(gameCtx,bx+9, by+10,  14,14,theme.textColor);
+      pxr(gameCtx,bx+12,by+10,   6, 3,"#c8946a");
+      pxr(gameCtx,bx+5, by+11,   4,10,"#1a3a1a");
+      pxr(gameCtx,bx+4, by+12,   2, 8,"#122a12");
+      if (st==="running") {
+        var a1=fr%2===0?0:4, a2=4-a1, l1=fr%2===0?4:0, l2=4-l1;
+        pxr(gameCtx,bx+3, by+11+a1,5,12,theme.textColor); pxr(gameCtx,bx+24,by+11+a2,5,12,theme.textColor);
+        pxr(gameCtx,bx+3, by+23+a1,5, 5,"#c8946a");       pxr(gameCtx,bx+24,by+23+a2,5, 5,"#c8946a");
+        pxr(gameCtx,bx+10,by+24,  6,16+l1,"#2a4a2a");     pxr(gameCtx,bx+16,by+24,  6,16+l2,"#2a4a2a");
+        pxr(gameCtx,bx+8, by+40+l1,9,5,"#181818");        pxr(gameCtx,bx+14,by+40+l2,9,5,"#181818");
+      } else if (st==="jumping") {
+        pxr(gameCtx,bx+2, by+10,5,10,theme.textColor); pxr(gameCtx,bx+25,by+10,5,10,theme.textColor);
+        pxr(gameCtx,bx+2, by+20,5, 5,"#c8946a");       pxr(gameCtx,bx+25,by+20,5, 5,"#c8946a");
+        pxr(gameCtx,bx+9, by+24,6,10,"#2a4a2a");       pxr(gameCtx,bx+16,by+24,6,10,"#2a4a2a");
+        pxr(gameCtx,bx+6, by+32,9, 5,"#181818");       pxr(gameCtx,bx+16,by+32,9, 5,"#181818");
+      } else {
+        var bob=fr===0?0:1;
+        pxr(gameCtx,bx+4, by+11,    5,12,theme.textColor); pxr(gameCtx,bx+23,by+11,    5,12,theme.textColor);
+        pxr(gameCtx,bx+4, by+23,    5, 5,"#c8946a");       pxr(gameCtx,bx+23,by+23,    5, 5,"#c8946a");
+        pxr(gameCtx,bx+10,by+24+bob,6,16,"#2a4a2a");       pxr(gameCtx,bx+16,by+24+bob,6,16,"#2a4a2a");
+        pxr(gameCtx,bx+8, by+40+bob,9, 5,"#181818");       pxr(gameCtx,bx+14,by+40+bob,9, 5,"#181818");
+      }
     }
-
-    if (!player.facingRight) gameCtx.restore();
+    gameCtx.restore();
   }
 
   // ════════════════════════════════════════════════════════════
   // DRAW OBSTACLE
   // ════════════════════════════════════════════════════════════
 
-  // draws one obstacle as pixel art at its screen position using theme colors for accent types
+  // draws one obstacle as pixel art blocks at its screen position using theme accent color for crystals
   function drawObstacle(obs, screenX, theme) {
-    var x  = Math.round(screenX);
-    var gh = Math.floor(gameCanvas.height * GROUND_FRAC);
-    var y  = Math.round(gh - obs.h + 2);
-    switch (obs.type) {
-      case "mushroom":
-        px(gameCtx, x+3,  y,      20, 15, "#8b2222");
-        px(gameCtx, x,    y+5,    26, 10, "#8b2222");
-        px(gameCtx, x+5,  y+3,     5,  5, "#ffffff");
-        px(gameCtx, x+15, y+5,     4,  4, "#ffffff");
-        px(gameCtx, x+7,  y+15,   12, 21, "#d4c5a0");
-        px(gameCtx, x+9,  y+17,    8, 19, "#c4b590");
-        break;
-      case "bush":
-        px(gameCtx, x,    y+13,   40, 15, "#1a4a1a");
-        px(gameCtx, x+5,  y+5,    15, 18, "#1a5a1a");
-        px(gameCtx, x+20, y+3,    18, 22, "#155a15");
-        px(gameCtx, x+10, y,      13, 13, "#1a6a1a");
-        px(gameCtx, x+7,  y+10,    4,  4, "#e63c3c");
-        px(gameCtx, x+25, y+8,     4,  4, "#e63c3c");
-        px(gameCtx, x+17, y+13,    4,  4, "#e63c3c");
-        break;
-      case "stump":
-        px(gameCtx, x+3,  y+10,   24, 28, "#6b3a1f");
-        px(gameCtx, x+5,  y+12,   20, 26, "#7a4428");
-        px(gameCtx, x,    y+5,    30, 13, "#8a5a35");
-        px(gameCtx, x+2,  y+7,    26, 10, "#7a4a28");
-        px(gameCtx, x+6,  y+8,    18,  3, "#6a3a1a");
-        px(gameCtx, x+9,  y+10,   12,  3, "#5a2a10");
-        px(gameCtx, x,    y+35,    5,  5, "#5a3010");
-        px(gameCtx, x+23, y+35,    5,  5, "#5a3010");
-        break;
-      case "crystal":
-        px(gameCtx, x+10, y+2,     4, 12, theme.accentColor);
-        px(gameCtx, x+7,  y+8,    10, 10, theme.accentColor);
-        px(gameCtx, x+7,  y+12,   10, 30, withAlpha(theme.accentColor, 0.85));
-        px(gameCtx, x+5,  y+18,   14, 22, withAlpha(theme.accentColor, 0.5));
-        px(gameCtx, x+9,  y+10,    4, 20, "rgba(255,255,255,0.28)");
-        break;
-      case "boulder":
-        px(gameCtx, x+3,  y+5,    32, 20, "#4a4a3a");
-        px(gameCtx, x,    y+10,   38, 16, "#5a5a4a");
-        px(gameCtx, x+5,  y+2,    28,  8, "#4a4a3a");
-        px(gameCtx, x+7,  y+5,    10,  5, "#6a6a5a");
-        px(gameCtx, x+5,  y+8,     5,  5, "#6a6a5a");
-        break;
+    var x=Math.round(screenX), gh=Math.floor(gameCanvas.height*GROUND_FRAC), y=Math.round(gh-obs.h+2);
+    switch(obs.type){
+      case"mushroom": pxr(gameCtx,x+3,y,20,15,"#8b2222");pxr(gameCtx,x,y+5,26,10,"#8b2222");pxr(gameCtx,x+5,y+3,5,5,"#fff");pxr(gameCtx,x+15,y+5,4,4,"#fff");pxr(gameCtx,x+7,y+15,12,21,"#d4c5a0");pxr(gameCtx,x+9,y+17,8,19,"#c4b590");break;
+      case"bush":     pxr(gameCtx,x,y+13,40,15,"#1a4a1a");pxr(gameCtx,x+5,y+5,15,18,"#1a5a1a");pxr(gameCtx,x+20,y+3,18,22,"#155a15");pxr(gameCtx,x+10,y,13,13,"#1a6a1a");pxr(gameCtx,x+7,y+10,4,4,"#e63c3c");pxr(gameCtx,x+25,y+8,4,4,"#e63c3c");pxr(gameCtx,x+17,y+13,4,4,"#e63c3c");break;
+      case"stump":    pxr(gameCtx,x+3,y+10,24,28,"#6b3a1f");pxr(gameCtx,x+5,y+12,20,26,"#7a4428");pxr(gameCtx,x,y+5,30,13,"#8a5a35");pxr(gameCtx,x+2,y+7,26,10,"#7a4a28");pxr(gameCtx,x+6,y+8,18,3,"#6a3a1a");pxr(gameCtx,x+9,y+10,12,3,"#5a2a10");pxr(gameCtx,x,y+35,5,5,"#5a3010");pxr(gameCtx,x+23,y+35,5,5,"#5a3010");break;
+      case"crystal":  pxr(gameCtx,x+10,y+2,4,12,theme.accentColor);pxr(gameCtx,x+7,y+8,10,10,theme.accentColor);pxr(gameCtx,x+7,y+12,10,30,withAlpha(theme.accentColor,0.85));pxr(gameCtx,x+5,y+18,14,22,withAlpha(theme.accentColor,0.5));pxr(gameCtx,x+9,y+10,4,20,"rgba(255,255,255,0.28)");break;
+      case"boulder":  pxr(gameCtx,x+3,y+5,32,20,"#4a4a3a");pxr(gameCtx,x,y+10,38,16,"#5a5a4a");pxr(gameCtx,x+5,y+2,28,8,"#4a4a3a");pxr(gameCtx,x+7,y+5,10,5,"#6a6a5a");pxr(gameCtx,x+5,y+8,5,5,"#6a6a5a");break;
     }
   }
 
@@ -853,41 +403,26 @@ function drawPlayer(theme) {
   // DRAW TREE
   // ════════════════════════════════════════════════════════════
 
-  // draws one tree at its parallax shifted screen position and wraps it around when it goes off screen
+  // draws one tree at its parallax shifted screen position wrapping it around when it goes offscreen
   function drawTree(ctx, tree, offsetX, fillColor, canvasH) {
-    var screenX = tree.worldX - offsetX * tree.parallax;
-    screenX = ((screenX % (WORLD_WIDTH + 600)) + WORLD_WIDTH + 600) % (WORLD_WIDTH + 600) - 300;
-    var tx = Math.round(screenX);
-    var ry = Math.round(canvasH * tree.yF);
-    ctx.fillStyle = fillColor;
-    switch (tree.type) {
+    var sx = tree.worldX - offsetX*tree.parallax;
+    sx = ((sx%(WORLD_WIDTH+600))+(WORLD_WIDTH+600))%(WORLD_WIDTH+600)-300;
+    var tx=Math.round(sx), ry=Math.round(canvasH*tree.yF);
+    ctx.fillStyle=fillColor;
+    switch(tree.type){
       case 0:
-        for (var i = 0; i < 3; i++) {
-          var lw = tree.w * (0.45 + i * 0.28);
-          var ly = ry - tree.h + i * (tree.h / 4);
-          ctx.beginPath();
-          ctx.moveTo(tx, ly);
-          ctx.lineTo(tx - lw/2, ly + tree.h * 0.4);
-          ctx.lineTo(tx + lw/2, ly + tree.h * 0.4);
-          ctx.closePath();
-          ctx.fill();
-        }
-        ctx.fillStyle = "#2a1a0a";
-        ctx.fillRect(tx-3, ry - Math.round(tree.h*0.15), 6, Math.round(tree.h*0.18));
-        break;
+        for(var i=0;i<3;i++){var lw=tree.w*(0.45+i*0.28),ly=ry-tree.h+i*(tree.h/4);ctx.beginPath();ctx.moveTo(tx,ly);ctx.lineTo(tx-lw/2,ly+tree.h*0.4);ctx.lineTo(tx+lw/2,ly+tree.h*0.4);ctx.closePath();ctx.fill();}
+        ctx.fillStyle="#2a1a0a";ctx.fillRect(tx-3,ry-Math.round(tree.h*0.15),6,Math.round(tree.h*0.18));break;
       case 1:
-        ctx.beginPath(); ctx.arc(tx, ry-tree.h*0.5, tree.w*0.5, 0, Math.PI*2); ctx.fill();
-        ctx.beginPath(); ctx.arc(tx-tree.w*0.25, ry-tree.h*0.38, tree.w*0.34, 0, Math.PI*2); ctx.fill();
-        ctx.beginPath(); ctx.arc(tx+tree.w*0.2,  ry-tree.h*0.33, tree.w*0.28, 0, Math.PI*2); ctx.fill();
-        ctx.fillStyle = "#2a1a0a";
-        ctx.fillRect(tx-3, ry-Math.round(tree.h*0.14), 6, Math.round(tree.h*0.17));
-        break;
+        ctx.beginPath();ctx.arc(tx,ry-tree.h*0.5,tree.w*0.5,0,Math.PI*2);ctx.fill();
+        ctx.beginPath();ctx.arc(tx-tree.w*0.25,ry-tree.h*0.38,tree.w*0.34,0,Math.PI*2);ctx.fill();
+        ctx.beginPath();ctx.arc(tx+tree.w*0.2,ry-tree.h*0.33,tree.w*0.28,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle="#2a1a0a";ctx.fillRect(tx-3,ry-Math.round(tree.h*0.14),6,Math.round(tree.h*0.17));break;
       case 2:
-        ctx.fillRect(tx-2, ry-tree.h, 4, tree.h);
-        ctx.fillRect(tx - Math.round(tree.w*0.3), ry - Math.round(tree.h*0.7),  Math.round(tree.w*0.3), 2);
-        ctx.fillRect(tx+2,                         ry - Math.round(tree.h*0.58), Math.round(tree.w*0.25), 2);
-        ctx.fillRect(tx - Math.round(tree.w*0.2),  ry - Math.round(tree.h*0.85), Math.round(tree.w*0.2),  2);
-        break;
+        ctx.fillRect(tx-2,ry-tree.h,4,tree.h);
+        ctx.fillRect(tx-Math.round(tree.w*0.3),ry-Math.round(tree.h*0.7),Math.round(tree.w*0.3),2);
+        ctx.fillRect(tx+2,ry-Math.round(tree.h*0.58),Math.round(tree.w*0.25),2);
+        ctx.fillRect(tx-Math.round(tree.w*0.2),ry-Math.round(tree.h*0.85),Math.round(tree.w*0.2),2);break;
     }
   }
 
@@ -895,67 +430,32 @@ function drawPlayer(theme) {
   // DRAW SKY
   // ════════════════════════════════════════════════════════════
 
-  // paints the sky gradient then draws stars and all tree parallax layers then adds fog at the bottom
+  // fills the sky with a gradient then draws stars and tree silhouettes and adds fog near the ground
   function drawSky(theme) {
-    var W = skyCanvas.width, H = skyCanvas.height;
-
-    var g = skyCtx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, theme.skyTop);
-    g.addColorStop(1, theme.skyBot);
-    skyCtx.fillStyle = g;
-    skyCtx.fillRect(0, 0, W, H);
-
-    treeLayers.stars.forEach(function (s) {
-      s.tw += 0.04;
-      var sx = s.worldX - worldOffsetX * s.parallax;
-      sx = ((sx % (W + 40)) + W + 40) % (W + 40);
-      var sy = s.yF * H;
-      var a  = 0.25 + 0.2 * Math.sin(s.tw);
-      skyCtx.fillStyle = withAlpha(theme.accentColor, a);
-      skyCtx.fillRect(Math.round(sx), Math.round(sy), s.r, s.r);
-    });
-
-    treeLayers.far.forEach(function(t)  { drawTree(skyCtx, t, worldOffsetX, withAlpha(theme.treeFill, 0.35), H); });
-    treeLayers.mid.forEach(function(t)  { drawTree(skyCtx, t, worldOffsetX, withAlpha(theme.treeFill, 0.65), H); });
-    treeLayers.near.forEach(function(t) { drawTree(skyCtx, t, worldOffsetX, theme.treeFill, H); });
-
-    // fog thickens toward the bottom of the screen where the ground is
-    var fog = skyCtx.createLinearGradient(0, H * 0.6, 0, H);
-    fog.addColorStop(0, theme.fogColor + "0)");
-    fog.addColorStop(1, theme.fogColor + "0.7)");
-    skyCtx.fillStyle = fog;
-    skyCtx.fillRect(0, 0, W, H);
+    var W=skyCanvas.width, H=skyCanvas.height;
+    var g=skyCtx.createLinearGradient(0,0,0,H); g.addColorStop(0,theme.skyTop); g.addColorStop(1,theme.skyBot);
+    skyCtx.fillStyle=g; skyCtx.fillRect(0,0,W,H);
+    treeLayers.stars.forEach(function(s){ s.tw+=0.04; var sx=s.worldX-worldOffsetX*s.parallax; sx=((sx%(W+40))+(W+40))%(W+40); var a=0.25+0.2*Math.sin(s.tw); skyCtx.fillStyle=withAlpha(theme.accentColor,a); skyCtx.fillRect(Math.round(sx),Math.round(s.yF*H),s.r,s.r); });
+    treeLayers.far.forEach(function(t) { drawTree(skyCtx,t,worldOffsetX,withAlpha(theme.treeFill,0.35),H); });
+    treeLayers.mid.forEach(function(t) { drawTree(skyCtx,t,worldOffsetX,withAlpha(theme.treeFill,0.65),H); });
+    treeLayers.near.forEach(function(t){ drawTree(skyCtx,t,worldOffsetX,theme.treeFill,H); });
+    var fog=skyCtx.createLinearGradient(0,H*0.6,0,H); fog.addColorStop(0,theme.fogColor+"0)"); fog.addColorStop(1,theme.fogColor+"0.7)");
+    skyCtx.fillStyle=fog; skyCtx.fillRect(0,0,W,H);
   }
 
   // ════════════════════════════════════════════════════════════
   // DRAW GROUND
-  // the ground is now drawn on the game canvas as part of the unified scene
   // ════════════════════════════════════════════════════════════
 
-  // draws the ground line and scrolling tile marks directly onto the game canvas
+  // draws the scrolling ground strip at the bottom of the game canvas
   function drawGround(theme) {
-    var W  = gameCanvas.width, H = gameCanvas.height;
-    var gy = Math.floor(H * GROUND_FRAC);
-    var gh = H - gy;
-
-    // subtle ground band blending into the fog
-    var grad = gameCtx.createLinearGradient(0, gy, 0, H);
-    grad.addColorStop(0, withAlpha(theme.groundColor, 0.85));
-    grad.addColorStop(1, withAlpha(theme.groundColor, 0.4));
-    gameCtx.fillStyle = grad;
-    gameCtx.fillRect(0, gy, W, gh);
-
-    // top edge of the ground
-    gameCtx.fillStyle = "rgba(0,0,0,0.35)";
-    gameCtx.fillRect(0, gy, W, 2);
-
-    // scrolling tick marks on the ground surface
-    gameCtx.fillStyle = "rgba(0,0,0,0.18)";
-    var tile = 24;
-    var off  = Math.round(worldOffsetX % tile);
-    for (var gx = -tile + off; gx < W + tile; gx += tile) {
-      gameCtx.fillRect(Math.round(gx), gy + 2, 1, 5);
-    }
+    var W=gameCanvas.width, H=gameCanvas.height, gy=Math.floor(H*GROUND_FRAC), gh=H-gy;
+    var grad=gameCtx.createLinearGradient(0,gy,0,H); grad.addColorStop(0,withAlpha(theme.groundColor,0.85)); grad.addColorStop(1,withAlpha(theme.groundColor,0.4));
+    gameCtx.fillStyle=grad; gameCtx.fillRect(0,gy,W,gh);
+    gameCtx.fillStyle="rgba(0,0,0,0.35)"; gameCtx.fillRect(0,gy,W,2);
+    gameCtx.fillStyle="rgba(0,0,0,0.18)";
+    var tile=24, off=Math.round(worldOffsetX%tile);
+    for(var gx=-tile+off;gx<W+tile;gx+=tile) gameCtx.fillRect(Math.round(gx),gy+2,1,5);
   }
 
   // ════════════════════════════════════════════════════════════
@@ -963,113 +463,71 @@ function drawPlayer(theme) {
   // ════════════════════════════════════════════════════════════
   var lastSectionIdx = -1;
 
-  // updates the portfolio text overlay whenever the player walks into a new section
+  // updates the portfolio text overlay whenever the player enters a new section
   function updateContent(theme) {
-    var idx     = theme.sectionIdx;
-    var overlay = document.getElementById("section-overlay");
-    overlay.style.color = theme.textColor;
-
-    if (idx === lastSectionIdx) return;
-    lastSectionIdx = idx;
-
-    var s  = SECTIONS[idx];
-    document.getElementById("section-label").textContent = s.label;
-
-    var tc = theme.textColor;
-    var ac = theme.accentColor;
-    var html = "";
-
-    switch (s.id) {
-      case "intro":
-        html = '<div class="section-title" style="color:'+ac+'; font-size:clamp(22px,4.5vw,52px);">&lt; '+PORTFOLIO.name+' /&gt;</div>'
-             + '<div class="section-body" style="color:'+tc+'; margin-top:10px;">'+PORTFOLIO.tagline+'</div>'
-             + '<div class="section-body" style="color:'+tc+'; opacity:0.4; font-size:clamp(12px,1.5vw,18px); margin-top:18px;">→ walk right to explore · stop anywhere to read</div>';
+    var idx=theme.sectionIdx, overlay=document.getElementById("section-overlay");
+    overlay.style.color=theme.textColor;
+    if(idx===lastSectionIdx) return;
+    lastSectionIdx=idx;
+    var s=SECTIONS[idx], tc=theme.textColor, ac=theme.accentColor, html="";
+    document.getElementById("section-label").textContent=s.label;
+    switch(s.id){
+      case"intro":
+        html='<div class="section-title" style="color:'+ac+';font-size:clamp(22px,4.5vw,52px);">&lt; '+PORTFOLIO.name+' /&gt;</div>'
+            +'<div class="section-body" style="color:'+tc+';margin-top:10px;">'+PORTFOLIO.tagline+'</div>'
+            +'<div class="section-body" style="color:'+tc+';opacity:0.4;font-size:clamp(12px,1.5vw,18px);margin-top:18px;">→ walk right to explore · stop anywhere to read</div>';
         break;
-      case "about":
-        html = '<div class="section-title" style="color:'+ac+';">// About Me</div>'
-             + '<div class="section-body" style="color:'+tc+'; max-width:600px; margin-top:10px;">'+PORTFOLIO.about+'</div>';
+      case"about":
+        html='<div class="section-title" style="color:'+ac+';">// About Me</div>'
+            +'<div class="section-body" style="color:'+tc+';max-width:600px;margin-top:10px;">'+PORTFOLIO.about+'</div>';
         break;
-      case "tech":
-        html = '<div class="section-title" style="color:'+ac+';">// Tech Stack</div>'
-             + '<div class="tech-grid">'
-             + PORTFOLIO.tech.map(function(t){ return '<div class="tech-tag" style="border-color:'+ac+';color:'+tc+';">'+t+'</div>'; }).join('')
-             + '</div>';
+      case"tech":
+        html='<div class="section-title" style="color:'+ac+';">// Tech Stack</div><div class="tech-grid">'
+            +PORTFOLIO.tech.map(function(t){return'<div class="tech-tag" style="border-color:'+ac+';color:'+tc+';">'+t+'</div>';}).join('')+'</div>';
         break;
-      case "projects":
-        html = '<div class="section-title" style="color:'+ac+';">// Projects</div>'
-             + '<div class="projects-grid">'
-             + PORTFOLIO.projects.map(function(p){
-                 return '<div class="project-card" style="border-color:'+ac+';color:'+tc+';">'
-                      + '<h4 style="color:'+ac+';">'+p.name+'</h4>'
-                      + '<p>'+p.desc+'</p></div>';
-               }).join('')
-             + '</div>';
+      case"projects":
+        html='<div class="section-title" style="color:'+ac+';">// Projects</div><div class="projects-grid">'
+            +PORTFOLIO.projects.map(function(p){return'<div class="project-card" style="border-color:'+ac+';color:'+tc+';">'+'<h4 style="color:'+ac+';">'+p.name+'</h4><p>'+p.desc+'</p></div>';}).join('')+'</div>';
         break;
-      case "contact":
-        html = '<div class="section-title" style="color:'+ac+';">// Say Hello</div>'
-             + '<div class="section-body" style="color:'+tc+'; margin-bottom:10px;">Open to new opportunities and cool collaborations.</div>'
-             + '<div class="contact-links">'
-             + '<div class="contact-link" style="border-color:'+ac+';color:'+tc+';">✉ '+PORTFOLIO.contact.email+'</div>'
-             + '<div class="contact-link" style="border-color:'+ac+';color:'+tc+';">⌘ '+PORTFOLIO.contact.github+'</div>'
-             + '<div class="contact-link" style="border-color:'+ac+';color:'+tc+';">✦ '+PORTFOLIO.contact.twitter+'</div>'
-             + '</div>'
-             + '<div class="section-body" style="color:'+tc+';opacity:0.45;margin-top:10px;font-size:clamp(12px,1.4vw,17px);">📍 '+PORTFOLIO.contact.location+'</div>';
+      case"contact":
+        html='<div class="section-title" style="color:'+ac+';">// Say Hello</div>'
+            +'<div class="section-body" style="color:'+tc+';margin-bottom:10px;">Open to new opportunities and cool collaborations.</div>'
+            +'<div class="contact-links">'
+            +'<div class="contact-link" style="border-color:'+ac+';color:'+tc+';">✉ '+PORTFOLIO.contact.email+'</div>'
+            +'<div class="contact-link" style="border-color:'+ac+';color:'+tc+';">⌘ '+PORTFOLIO.contact.github+'</div>'
+            +'<div class="contact-link" style="border-color:'+ac+';color:'+tc+';">🔗 '+PORTFOLIO.contact.linkedin+'</div>'
+            +'</div>'
+            +'<div class="section-body" style="color:'+tc+';opacity:0.45;margin-top:10px;font-size:clamp(12px,1.4vw,17px);">📍 '+PORTFOLIO.contact.location+'</div>';
         break;
     }
-    overlay.innerHTML = html;
+    overlay.innerHTML=html;
   }
 
   // ════════════════════════════════════════════════════════════
   // PHYSICS
   // ════════════════════════════════════════════════════════════
 
-  // launches the player upward with a set velocity and plays the jump sound if they are on the ground
+  // launches the player upward and plays the jump sound if they are standing on the ground
   function doJump() {
-    if (player.onGround && gameStarted && !dead) {
-      player.vy = JUMP_FORCE;
-      player.onGround = false;
-      player.state = "jumping";
-      playJumpSound();
-    }
+    if(player.onGround && gameStarted && !dead){ player.vy=JUMP_FORCE; player.onGround=false; player.state="jumping"; playJumpSound(); }
   }
 
-  // applies gravity every frame moves the player down and snaps them back to the ground on landing
+  // applies gravity every frame and lands the player when they reach the ground level
   function updatePhysics() {
-    if (!player.onGround) {
-      player.vy += GRAVITY;
-      player.y  += player.vy;
-      var gy = groundY();
-      if (player.y >= gy) {
-        player.y  = gy;
-        player.vy = 0;
-        player.onGround = true;
-        player.bounceY  = -5;
-      }
-    }
-    if (player.bounceY !== 0) {
-      player.bounceY *= 0.55;
-      if (Math.abs(player.bounceY) < 0.3) player.bounceY = 0;
-    }
+    if(!player.onGround){ player.vy+=GRAVITY; player.y+=player.vy; var gy=groundY(); if(player.y>=gy){player.y=gy;player.vy=0;player.onGround=true;player.bounceY=-5;} }
+    if(player.bounceY!==0){player.bounceY*=0.55;if(Math.abs(player.bounceY)<0.3)player.bounceY=0;}
   }
 
   // ════════════════════════════════════════════════════════════
   // CAMERA / WORLD MOVEMENT
   // ════════════════════════════════════════════════════════════
 
-  // shifts the world left or right based on which arrow key is held and returns whether the player is moving
+  // moves the world left or right depending on which arrow key is held and returns whether the player moved
   function updateMovement() {
-    var moving = false;
-    if (keys["ArrowRight"]) {
-      worldOffsetX = Math.min(worldOffsetX + PLAYER_SPEED, WORLD_WIDTH - gameCanvas.width * 0.5);
-      player.facingRight = true;
-      moving = true;
-    }
-    if (keys["ArrowLeft"]) {
-      worldOffsetX = Math.max(0, worldOffsetX - PLAYER_SPEED);
-      player.facingRight = false;
-      moving = true;
-    }
-    player.worldX = worldOffsetX + PLAYER_SCREEN_X;
+    var moving=false;
+    if(keys["ArrowRight"]){worldOffsetX=Math.min(worldOffsetX+PLAYER_SPEED,WORLD_WIDTH-gameCanvas.width*0.5);player.facingRight=true;moving=true;}
+    if(keys["ArrowLeft"]) {worldOffsetX=Math.max(0,worldOffsetX-PLAYER_SPEED);player.facingRight=false;moving=true;}
+    player.worldX=worldOffsetX+PLAYER_SCREEN_X;
     return moving;
   }
 
@@ -1077,27 +535,13 @@ function drawPlayer(theme) {
   // COLLISION DETECTION
   // ════════════════════════════════════════════════════════════
 
-  // checks if the player overlaps any obstacle in world space and triggers game over if they collide
+  // tests if the player is touching any obstacle and calls game over if there is a hit
   function checkCollision() {
-    var gh    = Math.floor(gameCanvas.height * GROUND_FRAC);
-    var pw    = 12;
-    var pleft  = player.worldX - pw;
-    var pright = player.worldX + pw;
-    var ptop   = player.y + 6;
-    var pbot   = player.y + player.h - 3;
-
-    for (var i = 0; i < obstacles.length; i++) {
-      var o     = obstacles[i];
-      var oy    = gh - o.h + 2;
-      var oleft  = o.worldX + 4;
-      var oright = o.worldX + o.w - 4;
-      var otop   = oy + 5;
-      var obot   = oy + o.h;
-
-      if (pright > oleft && pleft < oright && pbot > otop && ptop < obot) {
-        doGameOver();
-        return;
-      }
+    var gh=Math.floor(gameCanvas.height*GROUND_FRAC), pw=16;
+    var pleft=player.worldX-pw, pright=player.worldX+pw, ptop=player.y+8, pbot=player.y+player.h-4;
+    for(var i=0;i<obstacles.length;i++){
+      var o=obstacles[i], oy=gh-o.h+2;
+      if(pright>o.worldX+4 && pleft<o.worldX+o.w-4 && pbot>oy+5 && ptop<oy+o.h){ doGameOver(); return; }
     }
   }
 
@@ -1105,43 +549,33 @@ function drawPlayer(theme) {
   // ANIMATION STATE MACHINE
   // ════════════════════════════════════════════════════════════
 
-  // picks the correct animation state and advances the sprite frame on a timer
+  // picks the right animation state for the player and steps the frame counter on a timer
   function updateAnim(dt, moving) {
-    if (!player.onGround) {
-      player.state = "jumping";
-    } else if (moving) {
-      player.state = "running";
-    } else {
-      player.state = "idle";
-    }
-    player.animTimer += dt;
-    var frames = player.state === "running" ? 4 : player.state === "idle" ? 2 : 1;
-    if (player.animTimer >= player.animSpeed) {
-      player.animTimer = 0;
-      player.animFrame = (player.animFrame + 1) % frames;
-    }
+    if(!player.onGround) player.state="jumping";
+    else if(moving)      player.state="running";
+    else                 player.state="idle";
+    player.animTimer+=dt;
+    var frames=player.state==="running"?SPRITE_FRAMES:1;
+    if(player.animTimer>=player.animSpeed){player.animTimer=0;player.animFrame=(player.animFrame+1)%frames;}
   }
 
   // ════════════════════════════════════════════════════════════
   // GAME OVER
   // ════════════════════════════════════════════════════════════
 
-  // stops the game and shows the game over screen with the players distance and which section they reached
+  // stops the game and displays the game over screen showing distance and section reached
   function doGameOver() {
-    gameStarted = false;
-    dead = true;
-    var sName = SECTIONS[getTheme(worldOffsetX).sectionIdx].label;
-    var scr   = document.getElementById("overlay-screen");
-    scr.innerHTML =
-      '<div class="deco">✦ ✦ ✦</div>'
-      + '<h1 style="color:#f87171; text-shadow:0 0 24px rgba(248,113,113,0.5);">GAME OVER</h1>'
-      + '<div class="subtitle">Distance: <strong style="color:#4ade80">'+Math.floor(worldOffsetX)+' m</strong></div>'
-      + '<div class="subtitle">Reached: <strong style="color:#86efac">'+sName+'</strong></div>'
-      + '<button class="start-btn" id="restartBtn" style="margin-top:22px;">↺ TRY AGAIN</button>'
-      + '<div class="blink">press SPACE or tap to restart</div>'
-      + '<div class="deco" style="margin-top:14px;">✦ ✦ ✦</div>';
-    scr.style.opacity = "1";
-    scr.style.display = "flex";
+    gameStarted=false; dead=true;
+    var sName=SECTIONS[getTheme(worldOffsetX).sectionIdx].label;
+    var scr=document.getElementById("overlay-screen");
+    scr.innerHTML='<div class="deco">✦ ✦ ✦</div>'
+      +'<h1 style="color:#f87171;text-shadow:0 0 24px rgba(248,113,113,0.5);">GAME OVER</h1>'
+      +'<div class="subtitle">Distance: <strong style="color:#4ade80">'+Math.floor(worldOffsetX)+' m</strong></div>'
+      +'<div class="subtitle">Reached: <strong style="color:#86efac">'+sName+'</strong></div>'
+      +'<button class="start-btn" id="restartBtn" style="margin-top:22px;">↺ TRY AGAIN</button>'
+      +'<div class="blink">press SPACE or tap to restart</div>'
+      +'<div class="deco" style="margin-top:14px;">✦ ✦ ✦</div>';
+    scr.style.opacity="1"; scr.style.display="flex";
     document.getElementById("restartBtn").addEventListener("click", restartGame);
   }
 
@@ -1149,110 +583,67 @@ function drawPlayer(theme) {
   // RESTART
   // ════════════════════════════════════════════════════════════
 
-  // resets all game values to their starting state and builds a fresh set of obstacles
+  // resets the world distance player state and obstacles so the player can start over
   function restartGame() {
-    dead = false;
-    worldOffsetX     = 0;
-    player.worldX    = PLAYER_SCREEN_X;
-    player.y         = groundY();
-    player.vy        = 0;
-    player.onGround  = true;
-    player.state     = "idle";
-    player.bounceY   = 0;
-    player.facingRight = true;
-    lastSectionIdx   = -1;
-    obstacles.length = 0;
-    buildObstacles();
-    document.getElementById("overlay-screen").style.display = "none";
-    gameStarted = true;
+    dead=false; worldOffsetX=0; player.worldX=PLAYER_SCREEN_X; player.y=groundY();
+    player.vy=0; player.onGround=true; player.state="idle"; player.bounceY=0; player.facingRight=true;
+    lastSectionIdx=-1; obstacles.length=0; buildObstacles();
+    document.getElementById("overlay-screen").style.display="none";
+    gameStarted=true;
   }
 
   // ════════════════════════════════════════════════════════════
   // START GAME
   // ════════════════════════════════════════════════════════════
 
-  // hides the start screen shows the speech bubble and marks the game as active
+  // fades out the start screen shows the speech bubble and begins the game loop
   function startGame() {
-    if (gameStarted || dead) return;
-    gameStarted = true;
-    var scr = document.getElementById("overlay-screen");
-    scr.style.opacity = "0";
-    setTimeout(function () { scr.style.display = "none"; }, 520);
-
-    var bub = document.getElementById("speech-bubble");
-    bub.style.opacity = "1";
-    setTimeout(function () { bub.style.opacity = "0"; }, 3500);
-    setTimeout(function () { bub.style.display = "none"; }, 4600);
-
-    setTimeout(function () {
-      var hint = document.getElementById("controls-hint");
-      if (hint) hint.style.opacity = "0";
-    }, 6000);
+    if(gameStarted||dead) return;
+    gameStarted=true;
+    var scr=document.getElementById("overlay-screen");
+    scr.style.opacity="0"; setTimeout(function(){scr.style.display="none";},520);
+    var bub=document.getElementById("speech-bubble");
+    bub.style.opacity="1";
+    setTimeout(function(){bub.style.opacity="0";},3500);
+    setTimeout(function(){bub.style.display="none";},4600);
+    setTimeout(function(){var hint=document.getElementById("controls-hint");if(hint)hint.style.opacity="0";},6000);
   }
 
   // ════════════════════════════════════════════════════════════
   // SPEECH BUBBLE
   // ════════════════════════════════════════════════════════════
 
-  // repositions the speech bubble so it always floats above the player on screen
+  // moves the speech bubble horizontally to stay above the player character
   function updateSpeechBubble() {
-    var bub = document.getElementById("speech-bubble");
-    if (bub && bub.style.display !== "none") {
-      bub.style.left = (PLAYER_SCREEN_X - 10) + "px";
-    }
+    var bub=document.getElementById("speech-bubble");
+    if(bub&&bub.style.display!=="none") bub.style.left=(PLAYER_SCREEN_X-10)+"px";
   }
 
   // ════════════════════════════════════════════════════════════
   // MAIN LOOP
   // ════════════════════════════════════════════════════════════
 
-  // runs every animation frame to update all game logic and then draw the full scene
+  // runs every animation frame updating all game logic then rendering the full scene
   function loop(ts) {
-    var dt = Math.min(ts - lastT, 50);
-    lastT = ts;
+    var dt=Math.min(ts-lastT,50); lastT=ts;
+    var moving=false;
+    if(gameStarted&&!dead){
+      moving=updateMovement(); updatePhysics(); updateAnim(dt,moving&&player.onGround); checkCollision();
+      document.getElementById("dist-counter").textContent=Math.floor(worldOffsetX)+" m";
+      document.getElementById("progress-bar").style.width=Math.min((worldOffsetX/2800)*100,100)+"%";
+    } else if(!dead) { updateAnim(dt,false); }
 
-    var moving = false;
-
-    if (gameStarted && !dead) {
-      moving = updateMovement();
-      updatePhysics();
-      updateAnim(dt, moving && player.onGround);
-      checkCollision();
-
-      document.getElementById("dist-counter").textContent = Math.floor(worldOffsetX) + " m";
-      var prog = Math.min((worldOffsetX / 2800) * 100, 100);
-      document.getElementById("progress-bar").style.width = prog + "%";
-
-    } else if (!dead) {
-      updateAnim(dt, false);
-    }
-
-    var theme = getTheme(worldOffsetX);
-
-    document.getElementById("section-label").style.color = theme.accentColor;
-    document.getElementById("progress-bar").style.background = withAlpha(theme.accentColor, 0.5);
-
-    // draw sky on the background canvas
-    drawSky(theme);
-
-    // update portfolio text in the overlay div
-    updateContent(theme);
-
-    // clear game canvas then draw ground obstacles and player on top
-    gameCtx.clearRect(0, 0, gameCanvas.width, gameCanvas.height);
+    var theme=getTheme(worldOffsetX);
+    document.getElementById("section-label").style.color=theme.accentColor;
+    document.getElementById("progress-bar").style.background=withAlpha(theme.accentColor,0.5);
+    drawSky(theme); updateContent(theme);
+    gameCtx.clearRect(0,0,gameCanvas.width,gameCanvas.height);
     drawGround(theme);
-
-    for (var i = 0; i < obstacles.length; i++) {
-      var obs     = obstacles[i];
-      var screenX = obs.worldX - worldOffsetX;
-      if (screenX > -100 && screenX < gameCanvas.width + 100) {
-        drawObstacle(obs, screenX, theme);
-      }
+    for(var i=0;i<obstacles.length;i++){
+      var obs=obstacles[i], sx=obs.worldX-worldOffsetX;
+      if(sx>-100&&sx<gameCanvas.width+100) drawObstacle(obs,sx,theme);
     }
-
-    drawPlayer(theme);
-    updateSpeechBubble();
-
+    drawPlayer(theme); updateSpeechBubble();
     requestAnimationFrame(loop);
   }
 
@@ -1260,23 +651,14 @@ function drawPlayer(theme) {
   // INIT
   // ════════════════════════════════════════════════════════════
   resizeAll();
-  PLAYER_SCREEN_X = Math.floor(gameCanvas.width * 0.22);
-  player.y        = groundY();
-  player.worldX   = PLAYER_SCREEN_X;
-
+  PLAYER_SCREEN_X=Math.floor(gameCanvas.width*0.22);
+  player.y=groundY(); player.worldX=PLAYER_SCREEN_X;
   buildObstacles();
-
-  var t0 = getTheme(0);
-  drawSky(t0);
-  updateContent(t0);
-  gameCtx.clearRect(0, 0, gameCanvas.width, gameCanvas.height);
-  drawGround(t0);
-  drawPlayer(t0);
-
-  var bub = document.getElementById("speech-bubble");
-  if (bub) bub.style.left = (PLAYER_SCREEN_X - 10) + "px";
-
-  requestAnimationFrame(function (ts) { lastT = ts; requestAnimationFrame(loop); });
+  var t0=getTheme(0); drawSky(t0); updateContent(t0);
+  gameCtx.clearRect(0,0,gameCanvas.width,gameCanvas.height); drawGround(t0); drawPlayer(t0);
+  var bub=document.getElementById("speech-bubble");
+  if(bub) bub.style.left=(PLAYER_SCREEN_X-10)+"px";
+  requestAnimationFrame(function(ts){lastT=ts;requestAnimationFrame(loop);});
 
 });
 </script>
